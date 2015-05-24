@@ -30,7 +30,7 @@ index.js
 
 >$ aurelia is executed from the terminal
 
-The `bin/aurelia.js` is read by the machine. 
+The `bin/aurelia.js` is run by the machine. 
 First we use [liftOff](https://www.npmjs.com/package/liftoff) to start our cli environment. 
 
 ```javascript
@@ -65,7 +65,7 @@ Next We create the environment Object
 
 Within the `bin/aurelia.js` we require the compiled `src/cli.js`
 
-We invoke `exports.create(argv)` passing in the environment `argv` object, and a callback.
+We invoke `exports.create(argv, callback)` passing in the environment `argv` object, and a callback.
 
 The callback is invoked, passing a parameter called `aurelia`.
 
@@ -81,7 +81,7 @@ CLI.create(argv, function(aurelia) {});
 
 >Instantiating the CLI Promise chain.
 
-Once the `exports.create()` callback is invoke, and the cli application instance is passed from [Step 2]().
+Once the `exports.create()` callback is invoke, and the cli application instance is passed from [Step 2](), We begin the promise chain.
 
 ```javascript
 CLI.create(argv,
@@ -123,9 +123,9 @@ Once launch is resolved we call
 
 **aurelia.configure**
 
-**@configure** Simply set a bunch of properties on the `env` Object, and returns `env`.
+**@configure** Simply applies several properties to the `env` Object, and returns `env`.
 
-**env api**
+**The Environment (env) API**
 
 ```javascript
 
@@ -150,12 +150,12 @@ Once the cli has been properly configured We then call
 
 **@validation** Validates the local environment.
 
-Checks if there is a local installation
-Checks if there is a local `Aureliafile`
+ - Checks if there is a local installation
+ - Checks if there is a local `Aureliafile`
 
-If either of these do Not pass, then `env.isValid === false`
+ - If either of these do Not pass, then `env.isValid === false`
 
-If `env.isValid === true` we then invoke the Aureliafile, and passing the local instance.
+ - If `env.isValid === true` we then invoke the Aureliafile, and passing the local instance.
 
 
 ```javascript
@@ -174,7 +174,7 @@ Once the environment Validation has been set we start the CLI by calling
 The start method returns a promise, that will be resolved when we call 
 `env.done`
 
-When we require the start file we pass two parameters, `env` and `ready`
+When we require the start file and pass two parameters, `env` and `ready`
 
 ---
 
@@ -183,16 +183,17 @@ When we require the start file we pass two parameters, `env` and `ready`
 >Starting the cli, and mapping commands
 
 **@env** is the original env Object.
+
 **@ready** is the resolve method that resolved the promise created in 
-`aurelia.start`.
+`aurelia.start`, othwise known as `env.done`.
 
 ```javascript
 export function(env, ready){}
 ```
 
-There are two different type of commands
+There are two different types of commands.
 
- - 1: commands available even if there is no local installation, or a local Aureliafile
+ - 1: commands available when there is **no** local installation, or a local Aureliafile
  - 2: commands available **ONLY** if there is a local installation and a local Aureliafile
 
 The startfile has two major sections, separated by a condition. This condition basically separates the two types of commands.
@@ -296,6 +297,8 @@ command('download', '<template>', '[type]')
         return ask(/*Array of prompts*/)
     }, true)
     // This example can be used more than once
+    // If the second argument is true, then it will call inquire.prompt for you, before the action.
+    // answers can be found on -> this.answers.
     .prompt({/*A single prompt object*/}, true)
     .prompt({/*A single prompt object*/}, true)
     .help(function(){
@@ -305,8 +308,10 @@ command('download', '<template>', '[type]')
             console.log(opt.flags, opt.isRequired, opt.description);
         });
     })
-    .action(function(){
+    .action(function(argv, options, answers){
         /*Download the template*/
+        // return a promise, to resolve the .then()
+        return downloadfn();
     })
     .then(function(){
         console.log('Finished');
