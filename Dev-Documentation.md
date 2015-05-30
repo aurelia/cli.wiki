@@ -1,5 +1,5 @@
 
-@/all #aurelia-command API
+#aurelia-command API
 
 Here is the suggested syntax. This syntax has been applid to the `refactor(commands)` PR.
 
