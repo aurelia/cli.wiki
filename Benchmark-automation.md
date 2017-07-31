@@ -1,7 +1,7 @@
-##Description:
+## Description:
 Creating a NodeJS Client for the Benchmark suite, so we can easily automate Benchmark test runs.
 
-##Commands:
+## Commands:
 * benchmark (runs all benchmark tests)
 * benchmark micro (runs all micro tests)
 * benchmark macro (runs all macro tests)
